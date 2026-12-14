@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width" />
+</head>
+<body>
+  <table role="presentation">
+    {% if ti is defined %}
+    <tr><td><strong>DAG</strong></td><td>{{ ti.dag_id }}</td></tr>
+    <tr><td><strong>Task</strong></td><td>{{ ti.task_id }}</td></tr>
+    <tr><td><strong>Run ID</strong></td><td>{{ ti.run_id }}</td></tr>
+    <tr><td><strong>State</strong></td><td>{{ ti.state }}</td></tr>
+    <tr><td><strong>Try</strong></td><td>{{ try_number }} of {{ max_tries + 1 }}</td></tr>
+    <tr><td><strong>Host</strong></td><td>{{ ti.hostname }}</td></tr>
+    {% if exception_html is defined %}
+    <tr><td><strong>Exception</strong></td><td>{{ exception_html }}</td></tr>
+    {% endif %}
+    <tr><td><strong>Log</strong></td><td><a href="{{ ti.log_url }}">Open task log</a></td></tr>
+    {% if ti.mark_success_url is defined %}
+    <tr><td><strong>Mark success</strong></td><td><a href="{{ ti.mark_success_url }}">Mark success</a></td></tr>
+    {% endif %}
+    {% endif %}
+  </table>
+</body>
+</html>

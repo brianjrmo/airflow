@@ -1,0 +1,7 @@
+{%- if ti is defined -%}
+Airflow [{{ ti.state }}] {{ ti.dag_id }}.{{ ti.task_id }} — {{ ti.run_id }}
+{%- elif slas is defined -%}
+SLA missed: {{ dag.dag_id }}
+{%- else -%}
+Airflow alert
+{%- endif -%}
