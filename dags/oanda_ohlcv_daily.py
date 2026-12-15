@@ -3,6 +3,7 @@ Daily OANDA OHLCV ingest (Tue–Sat 00:00 UTC).
 
 Requires on Airflow workers:
   - Volume: WORKFLOW_DIR → /opt/airflow/workflow (see ~/airflow/docker-compose.yaml)
+  - Package: oanda.lib.data (Pricing, OandaDatabase) via airflow_tasks.fetch_and_upsert_ohlcv
   - Secrets: workflow/oanda/.env or env vars OANDA_*, DATABASE_URL
 """
 
@@ -17,7 +18,7 @@ from airflow import DAG
 from airflow.providers.standard.operators.python import PythonOperator
 from airflow.providers.standard.operators.empty import EmptyOperator
 from airflow.timetables.trigger import CronTriggerTimetable
-from oanda.utils import NOTIFICATION_EMAIL
+from oanda.lib.Helper import NOTIFICATION_EMAIL
 
 _WORKFLOW_ROOT = Path(os.environ.get("WORKFLOW_ROOT", "/opt/airflow/workflow"))
 if _WORKFLOW_ROOT.is_dir() and str(_WORKFLOW_ROOT) not in sys.path:
