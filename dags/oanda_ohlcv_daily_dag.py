@@ -24,7 +24,7 @@ _WORKFLOW_ROOT = Path(os.environ.get("WORKFLOW_ROOT", "/opt/airflow/workflow"))
 if _WORKFLOW_ROOT.is_dir() and str(_WORKFLOW_ROOT) not in sys.path:
     sys.path.insert(0, str(_WORKFLOW_ROOT))
 
-from oanda.airflow_tasks import fetch_and_upsert_ohlcv  # noqa: E402
+from oanda.lib.airflow_tasks import fetch_and_upsert_ohlcv  # noqa: E402
 
 # Cron: minute hour dom month dow — dow 2–6 = Tue–Sat (no Sun=0, Mon=1)
 SCHEDULE_UTC = CronTriggerTimetable("0 0 * * 2-6", timezone="UTC")
