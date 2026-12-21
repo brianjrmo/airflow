@@ -19,8 +19,8 @@ from pathlib import Path
 import pendulum
 from airflow import DAG
 from airflow.providers.standard.operators.python import PythonOperator
-from airflow.providers.standard.operators.empty import EmptyOperator
 from airflow.providers.standard.sensors.external_task import ExternalTaskSensor
+from airflow.providers.smtp.operators.smtp import EmailOperator
 from airflow.timetables.trigger import CronTriggerTimetable
 from oanda.lib.Helper import NOTIFICATION_EMAIL
 
@@ -38,7 +38,6 @@ default_args = {
     "granularities": ["M1", "M30"],
     "retries": 1,
     "email": [NOTIFICATION_EMAIL],
-    "email_on_success": True,
     "email_on_failure": True,
     "email_on_retry": False,
 }
@@ -66,7 +65,19 @@ wait_trade_bot_m30_end = ExternalTaskSensor(
     dag=dag,
 )
 
-end = EmptyOperator(task_id="end", dag=dag)
+end = EmailOperator(
+    task_id="end",
+    to=NOTIFICATION_EMAIL,
+    subject="Airflow [success] {{ dag.dag_id }} — {{ run_id }}",
+    html_content=(
+        "<p>All OHLCV fetch tasks finished successfully.</p>"
+        "<p><strong>DAG</strong> {{ dag.dag_id }}<br/>"
+        "<strong>Run</strong> {{ run_id }}<br/>"
+        "<strong>Interval end</strong> {{ data_interval_end }}</p>"
+    ),
+    conn_id="smtp_default",
+    dag=dag,
+)
 
 for instrument in default_args["instruments"]:
     for granularity in default_args["granularities"]:
