@@ -46,10 +46,12 @@
 ---
 x-airflow-common:
   &airflow-common
-  # OANDA workflow deps (TensorFlow, pandas, …) — see Dockerfile + workflow/oanda/requirements_ubuntu_nogpu.txt
+  # OANDA ML deps — Dockerfile; GPU host: OANDA_REQUIREMENTS_FILE=requirements_ubuntu_gpu.txt + compose.gpu override
   build:
     context: ${WORKFLOW_DIR:-/home/bmo/workspace/workflow}/oanda
     dockerfile: Dockerfile
+    args:
+      OANDA_REQUIREMENTS_FILE: ${OANDA_REQUIREMENTS_FILE:-requirements_ubuntu_nogpu.txt}
   image: ${AIRFLOW_IMAGE_NAME:-apache/airflow-oanda:3.4.0}
   env_file:
     - ${ENV_FILE_PATH:-.env}
