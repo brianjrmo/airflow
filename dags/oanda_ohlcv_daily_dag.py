@@ -38,8 +38,9 @@ default_args = {
     "granularities": ["M1", "M30"],
     "retries": 1,
     "email": [NOTIFICATION_EMAIL],
+    "email_on_success": True,
     "email_on_failure": True,
-    "email_on_retry": True,
+    "email_on_retry": False,
 }
 
 dag = DAG(
