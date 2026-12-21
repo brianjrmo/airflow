@@ -40,7 +40,7 @@ from oanda.lib.Helper import NOTIFICATION_EMAIL  # noqa: E402
 SCHEDULE_NY = CronTriggerTimetable("*/30 * * * 1-5", timezone="America/New_York")
 
 default_args = {
-    "instruments": ["EUR_USD", "GBP_USD", "AUD_USD"],
+    "instruments": ["EUR_USD", "GBP_USD", "AUD_USD", "USD_CAD"],
     "retries": 1,
     "email": [NOTIFICATION_EMAIL],
     "email_on_failure": True,
