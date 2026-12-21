@@ -39,7 +39,7 @@ default_args = {
     "retries": 1,
     "email": [NOTIFICATION_EMAIL],
     "email_on_failure": True,
-    "email_on_retry": False,
+    "email_on_retry": True,
 }
 
 dag = DAG(
