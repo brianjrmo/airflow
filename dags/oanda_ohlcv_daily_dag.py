@@ -1,6 +1,9 @@
 """
 Daily OANDA OHLCV ingest (Tue–Sat 00:00 UTC).
 
+After ``trade_bot_m30`` ``end`` succeeds for the same logical run (Tue–Sat 00:00 UTC,
+aligned with ``0 0 * * 2-6`` and trade_bot ``0,30 * * * 2-5`` / ``0 0 * * 6``).
+
 Requires on Airflow workers:
   - Volume: WORKFLOW_DIR → /opt/airflow/workflow (see ~/airflow/docker-compose.yaml)
   - Package: oanda.lib.data (Pricing, OandaDatabase) via airflow_tasks.fetch_and_upsert_ohlcv
@@ -17,6 +20,7 @@ import pendulum
 from airflow import DAG
 from airflow.providers.standard.operators.python import PythonOperator
 from airflow.providers.standard.operators.empty import EmptyOperator
+from airflow.providers.standard.sensors.external_task import ExternalTaskSensor
 from airflow.timetables.trigger import CronTriggerTimetable
 from oanda.lib.Helper import NOTIFICATION_EMAIL
 
@@ -49,7 +53,18 @@ dag = DAG(
     max_active_runs=1,
 )
 
-start = EmptyOperator(task_id="start", dag=dag)
+# Default: same logical_date as this run (both fire 00:00 UTC Tue–Sat). If ingest ever pairs
+# with the wrong trade_bot slot (e.g. Fri 23:30 vs Sat 00:00), add execution_date_fn using data_interval_end.
+wait_trade_bot_m30_end = ExternalTaskSensor(
+    task_id="wait_trade_bot_m30_end",
+    external_dag_id="trade_bot_m30",
+    external_task_id="end",
+    mode="reschedule",
+    poke_interval=60,
+    timeout=6 * 3600,
+    dag=dag,
+)
+
 end = EmptyOperator(task_id="end", dag=dag)
 
 for instrument in default_args["instruments"]:
@@ -67,4 +82,4 @@ for instrument in default_args["instruments"]:
                 dag=dag,
             )
 
-        start >> fetch_ohlcv_task >> end
+        wait_trade_bot_m30_end >> fetch_ohlcv_task >> end

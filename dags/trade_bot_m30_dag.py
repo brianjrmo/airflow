@@ -1,9 +1,9 @@
 """
-M30 OANDA trade bot — one strategy cycle per instrument (Mon–Fri, New York).
+M30 OANDA trade bot — one strategy cycle per instrument (Mon–Fri, UTC).
 
-Schedule: every 30 minutes at :00 and :30, Monday through Friday, in
-``America/New_York`` (EST/EDT). DAG ``trade_bot_m30`` runs ``trading_cycle`` for
-each configured pair (default EUR_USD, GBP_USD, AUD_USD) at granularity M30.
+Schedule (UTC): every 30 minutes at :00 and :30 from **Monday 04:00** through
+**Friday 23:30**, plus **Saturday 00:00** only (no Mon 00:00–03:30). DAG ``trade_bot_m30``
+runs ``trading_cycle`` for each configured pair at granularity M30.
 
 Requires on Airflow workers:
   - Volume: WORKFLOW_DIR → /opt/airflow/workflow (see ~/airflow/docker-compose.yaml)
@@ -26,7 +26,7 @@ import pendulum
 from airflow import DAG
 from airflow.providers.standard.operators.python import PythonOperator
 from airflow.providers.standard.operators.empty import EmptyOperator
-from airflow.timetables.trigger import CronTriggerTimetable
+from airflow.timetables.trigger import MultipleCronTriggerTimetable
 
 _WORKFLOW_ROOT = Path(os.environ.get("WORKFLOW_ROOT", "/opt/airflow/workflow"))
 if _WORKFLOW_ROOT.is_dir() and str(_WORKFLOW_ROOT) not in sys.path:
@@ -35,9 +35,14 @@ if _WORKFLOW_ROOT.is_dir() and str(_WORKFLOW_ROOT) not in sys.path:
 from oanda.lib.airflow_tasks import trading_cycle  # noqa: E402
 from oanda.lib.Helper import NOTIFICATION_EMAIL  # noqa: E402
 
-# Cron: minute hour dom month dow — dow 1–5 = Mon–Fri (0=Sun, 6=Sat)
-# Every 30 min on wall clock in New York (EST/EDT via America/New_York)
-SCHEDULE_NY = CronTriggerTimetable("*/30 * * * 1-5", timezone="America/New_York")
+# Cron: minute hour dom month dow (0=Sun … 6=Sat), timezone UTC.
+# Mon: 04:00–23:30; Tue–Fri: 00:00–23:30; Sat: 00:00 only (extra run).
+SCHEDULE_UTC = MultipleCronTriggerTimetable(
+    "0,30 4-23 * * 1",
+    "0,30 * * * 2-5",
+    "0 0 * * 6",
+    timezone="UTC",
+)
 
 default_args = {
     "instruments": ["EUR_USD", "GBP_USD", "AUD_USD", "USD_CAD"],
@@ -51,8 +56,8 @@ dag = DAG(
     dag_id="trade_bot_m30",
     description="Trade bot for M30 granularity",
     default_args=default_args,
-    schedule=SCHEDULE_NY,
-    start_date=pendulum.datetime(2026, 12, 20),
+    schedule=SCHEDULE_UTC,
+    start_date=pendulum.datetime(2026, 12, 20, tz="UTC"),
     catchup=False,
     tags=["oanda", "fx", "trade", "m30"],
     max_active_runs=1,
