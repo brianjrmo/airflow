@@ -82,6 +82,9 @@ x-airflow-common:
     AIRFLOW_CONFIG: '/opt/airflow/config/airflow.cfg'
     PYTHONPATH: /opt/airflow/workflow
     WORKFLOW_ROOT: /opt/airflow/workflow
+    # ML models/scalers (trade bot); host path via OANDA_ARTIFACTS_DIR volume below
+    OANDA_DATA_ROOT: /opt/airflow/oanda-data
+    TF_CPP_MIN_LOG_LEVEL: "2"
     AIRFLOW__SMTP__SMTP_HOST: smtp.gmail.com          # or your provider
     AIRFLOW__SMTP__SMTP_PORT: "587"
     AIRFLOW__SMTP__SMTP_STARTTLS: "True"
@@ -97,6 +100,7 @@ x-airflow-common:
     - ${AIRFLOW_PROJ_DIR:-.}/config:/opt/airflow/config
     - ${AIRFLOW_PROJ_DIR:-.}/plugins:/opt/airflow/plugins
     - ${WORKFLOW_DIR:-/home/bmo/workspace/workflow}:/opt/airflow/workflow:ro
+    - ${OANDA_ARTIFACTS_DIR:-/home/bmo/NAS/Private/Brian/oanda}:/opt/airflow/oanda-data:ro
   user: "${AIRFLOW_UID:-50000}:0"
   depends_on:
     &airflow-common-depends-on

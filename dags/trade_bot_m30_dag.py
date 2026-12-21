@@ -10,7 +10,7 @@ Requires on Airflow workers:
   - Package: ``oanda`` on PYTHONPATH (workflow root); callable
     ``oanda.airflow_tasks.trading_cycle`` → ``Order.for_instrument`` / ``execute``
   - Config: ``workflow/oanda/config/trading_config.json`` (per-instrument models, risk)
-  - Artifacts: trained models/scalers under the package data dir (see ``lib.Helper.get_data_dir``)
+  - Artifacts: NAS models via volume ``OANDA_ARTIFACTS_DIR`` → ``/opt/airflow/oanda-data`` (``OANDA_DATA_ROOT``)
   - Secrets: ``workflow/oanda/.env`` or env vars ``OANDA_*``, ``DATABASE_URL``
 
 OHLCV backfill is a separate DAG (``oanda_ohlcv_daily``); not this pipeline.
