@@ -45,7 +45,7 @@ SCHEDULE_UTC = MultipleCronTriggerTimetable(
 )
 
 default_args = {
-    "instruments": ["EUR_USD", "GBP_USD", "AUD_USD", "USD_CAD", "USD_CHF"],
+    "instruments": ["EUR_USD", "GBP_USD", "AUD_USD", "USD_CAD", "USD_CHF", "USD_JPY"],
     "retries": 1,
     "email": [NOTIFICATION_EMAIL],
     "email_on_failure": True,
