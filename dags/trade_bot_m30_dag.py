@@ -61,6 +61,7 @@ dag = DAG(
     catchup=False,
     tags=["oanda", "fx", "trade", "m30"],
     max_active_runs=1,
+    max_active_tasks=3,
 )
 
 start = EmptyOperator(task_id="start", dag=dag)
