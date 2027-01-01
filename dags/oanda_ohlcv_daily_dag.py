@@ -36,7 +36,7 @@ SCHEDULE_UTC = CronTriggerTimetable("0 0 * * 2-6", timezone="UTC")
 default_args = {
     "instruments": ["EUR_USD", "GBP_USD", "USD_JPY", "USD_CHF", "USD_CAD", "AUD_USD", "SPX500_USD"],
     "granularities": ["M1", "M30"],
-    "retries": 1,
+    "retries": 3,
     "email": [NOTIFICATION_EMAIL],
     "email_on_failure": True,
     "email_on_retry": False,
@@ -51,6 +51,7 @@ dag = DAG(
     catchup=True,
     tags=["oanda", "fx", "ohlcv"],
     max_active_runs=1,
+    max_active_tasks=3,
 )
 
 # Default: same logical_date as this run (both fire 00:00 UTC Tue–Sat). If ingest ever pairs
